@@ -59,6 +59,9 @@ Limiter + local Settings + custom apps (2026-11-18, owner requests): (1) `src/li
 
 Decisions (2026-11-18, owner answers): the long-term plan is **RemotePc only** on his two laptops (ROG order 2 = right, TUF order 1 = left in the swipe card), the Jarvis remote gets retired after testing; the temperature limiter works **all the time** (not only while a game runs); the friend uses Android and iPhone (test both), the friend's PC may have an Nvidia card, and a handheld/AMD-only PC (only the CPU limit applies). Next: the owner migrates the laptops (steps given in chat), then sends the **Check temperature sensors** output so the CPU source can be chosen.
 
+## Added 2026-12-16
+- Now-playing bar: a song title or artist too long for the bar slides left (and back, with a pause at each end) instead of spilling out of the card. The text box no longer grows with the title, the slide keeps its place when the page redraws the bar, and reduced-motion keeps the cut-off text with an ellipsis. (Same change as in vibe-hub's PC controls.)
+
 ## To do / ideas
 
 - Run through the checklist above on a real Windows PC and a clean user; fix what breaks. Put real findings in this file.
