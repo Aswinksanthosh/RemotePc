@@ -528,12 +528,16 @@ function render() {
     p.append(soundCard(pc), bluetoothCard(pc), modeCard(pc, run), windowsCard(), appsCard(pc))
     const mine = buttonsCard(pc)
     if (mine) p.append(mine)
-    p.append(themeCard(pc))
   }
-  p.append(phonesCard())
   const sys = systemCard(pc, helper, run)
   if (sys) p.append(sys)
-  if (!helper) p.append(powerCard(run))
+  // Rarely needed, so folded: the theme and the list of phones.
+  const more = el('div', 'more')
+  if (!helper) more.append(themeCard(pc))
+  more.append(phonesCard())
+  const moreCard = el('div', 'card')
+  moreCard.append(acc('more', helper ? 'Phones' : 'Theme and phones', more, 'wrench'))
+  p.append(moreCard)
   // The footer (and its open drop-down) is kept as long as nothing in it changed.
   const footSig = (data.feedback || '') + '|' + (data.version || '')
   if (sh.foot.dataset.sig !== footSig) {

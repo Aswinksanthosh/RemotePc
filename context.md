@@ -315,3 +315,7 @@ Tests: swr sharing/parallel/stale, timings, volume coalescing, gzip+ETag+304, pr
 
 ## Sticky player glitch (2026-12-20)
 - `.player` (sticky music bar) had z-index 6 while `.steam>.dd` has 8, so the Steam picture area slid OVER the player while scrolling (seen on the owner's phone, reproduced in a browser at scroll 300-450 px). `.player` is now z-index 9.
+
+## Page tidy-up (owner, 2026-12-20)
+- The bottom Power card is gone (the power icon in the top bar has the same actions: lock, screen off, sleep, restart, turn off, cancel). `powerCard` removed from `src/web/cards.js` and its call from `app.js`.
+- Theme and Phones are now ONE folded section "Theme and phones" (closed by default, `acc('more', ...)`) below System; System (clipboard, command box) stays open. Volume is a slider whenever the PC reports `pc.volume` (the three Vol-/Mute/Vol+ buttons are only the fallback when a PC cannot report its level; the demo now reports it).
