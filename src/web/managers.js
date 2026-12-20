@@ -101,6 +101,83 @@ function gameManager(pc) {
   drawGameManager(pc)
   return gameMgrBox
 }
+// -- commands: type or paste a command line, run it on this PC and copy the result on the phone. Only shown when the PC owner switched it on in Settings. --
+function commandBox() {
+  const box = el('div', 'clipbox')
+  const cmd = el('textarea', 'field cliptext')
+  cmd.rows = 2
+  cmd.maxLength = 2000
+  cmd.spellcheck = false
+  cmd.autocapitalize = 'off'
+  cmd.placeholder = 'Type or paste a command, e.g. dir'
+  cmd.setAttribute('aria-label', 'Command to run on this PC')
+  const out = el('pre', 'sensor-out')
+  out.hidden = true
+  const status = el('div', 'note', '')
+  let job = null
+  let timer = 0
+  const show = (text, replace) => {
+    out.hidden = false
+    out.textContent = replace ? text : (out.textContent + text).slice(-100000)
+    out.scrollTop = out.scrollHeight
+  }
+  const poll = async () => {
+    if (!job) return
+    try {
+      const j = await call('/api/shell/job', { id: job.id, from: job.from })
+      job.from = j.next
+      if (j.text) show(j.text, false)
+      if (j.status === 'running') {
+        status.textContent = 'Running… ' + j.seconds + 's'
+        timer = setTimeout(poll, 1000)
+        return
+      }
+      status.textContent = j.status === 'stopped' ? 'Stopped.' : j.status === 'error' ? 'Could not run.' : 'Finished (exit code ' + j.code + ') in ' + j.seconds + 's.'
+      job = null
+      run.disabled = false
+      stop.disabled = true
+    } catch (err) {
+      status.textContent = err.message + ' (retrying)'
+      timer = setTimeout(poll, 3000)
+    }
+  }
+  const run = btn('Run', async () => {
+    const command = cmd.value.trim()
+    if (!command) return say('Type a command first.', true)
+    run.disabled = true
+    status.textContent = 'Starting…'
+    try {
+      const r = await call('/api/shell/start', { command })
+      job = { id: r.id, from: 0 }
+      stop.disabled = false
+      show('> ' + command + '\n', true)
+      poll()
+    } catch (err) {
+      run.disabled = false
+      status.textContent = ''
+      say(err.message, true)
+    }
+  }, false, undefined, 'go')
+  const stop = btn('Stop', async () => {
+    if (!job) return
+    try {
+      await call('/api/shell/kill', { id: job.id })
+    } catch (err) {
+      say(err.message, true)
+    }
+  })
+  stop.disabled = true
+  const copy = btn('Copy result', async () => {
+    if (!out.textContent) return say('Nothing to copy yet.', true)
+    say((await copyText(out.textContent)) ? 'Copied on your phone.' : 'Could not copy. Hold the text and choose Copy.', false)
+  })
+  const row = el('div', 'row')
+  row.append(run, stop, copy)
+  box.append(el('div', 'note', 'Run a command on this PC'), cmd, row, status, out)
+  clearTimeout(timer)
+  return box
+}
+
 // -- clipboard: paste here, send to the PC; or read the PC's clipboard and copy it on the phone --------
 function clipboardBox() {
   const box = el('div', 'clipbox')

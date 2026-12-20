@@ -329,6 +329,11 @@ function render() {
   } else startup.push(el('div', 'empty', 'Startup options are for Windows PCs.'))
   p.append(card('power', 'Startup', ...startup))
 
+  // -- commands ----------------------------------------------------------------------------
+  p.append(card('terminal', 'Commands from your phone',
+    row('Allow commands from paired phones', 'A paired phone (and its PIN, if you set one) can type a command and run it on this PC as you, like a Command Prompt. OFF by default. Turn it on only if you trust every paired phone. It cannot run as administrator.', sw(v.values.commands === true, (on) => save({ commands: on }))),
+  ))
+
   // -- look -------------------------------------------------------------------------------
   p.append(
     card('wrench', 'Look and name',

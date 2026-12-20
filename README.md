@@ -68,7 +68,7 @@ On the phone page, open **Apps** and press **Add or remove apps**. Search for th
 
 - **Nothing is opened to the internet.** Your phone talks to your PC through Tailscale (encrypted, private to your own devices). The program refuses every connection that does not come from your own devices.
 - **A key, and an optional PIN.** Each phone holds a long random key (in the link of the QR code). You can also add a PIN, which the phone then asks for. The PC stores only a fingerprint of the key and a salted hash of the PIN. Five wrong PINs lock that device out for five minutes. You can forget any phone at any time.
-- **Fixed buttons only.** The phone can only ask for the actions in a fixed list. It cannot run commands, read files or type on the PC.
+- **Fixed buttons only, by default.** The phone can only ask for the actions in a fixed list. It cannot run commands, read files or type on the PC. An optional switch, **Settings > Commands from your phone** (off by default, and only changeable from the PC itself), lets your paired phones type a command and run it on the PC as you. Leave it off if you share the link with anyone you do not fully trust.
 - **No accounts, no tracking.** Your phone and PC talk directly. The only thing that goes out is the update check (to GitHub) when you press Update.
 
 Details, and what it does *not* protect against: **[docs/SECURITY.md](docs/SECURITY.md)**.

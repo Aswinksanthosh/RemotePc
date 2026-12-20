@@ -308,3 +308,7 @@ Tests: swr sharing/parallel/stale, timings, volume coalescing, gzip+ETag+304, pr
 - Page speed: the Bluetooth listing took 16.7 s (26.6 s once) because BT_LIST called Get-PnpDeviceProperty once per device (about 30 calls for 16 devices); first page loads were logged as "slow page data 11-15 s". BT_LIST is now ONE batched Get-PnpDeviceProperty call (same output format, BT_NAMES fallback kept). Owner to check the new "Page speed" Bluetooth number.
 - The remote log showed "ready on port" three times in 8 minutes (probably Update pressed repeatedly or a restart loop; not investigated).
 - Privacy reminder: never copy the Windows user name, device names of people, or addresses from pasted Diagnostics into this file.
+
+## Commands from the phone (2026-12-20, owner's request, built from the owner's Vibe Hub Console engine)
+- `src/shell.mjs` (copy of the Hub's), routes `/api/shell/start|job|kill` in `src/server.mjs`, OFF unless `config.commands === true`. The only way to change it is the local-only Settings route (`commands` in `EDITABLE`); the PIN check runs first. `pc.commands` in `/api/state` tells the page; the box (`commandBox()` in `src/web/managers.js`, System card in `cards.js`) shows only then. Runs as the signed-in user, never admin; default folder is the user's home.
+- The old line "the phone cannot run commands" in README/SECURITY is now "by default". Tests: `test/shell.test.mjs`, two in `test/server.test.mjs`, config checks in `test/pin.test.mjs`. Untested on a real Windows PC.

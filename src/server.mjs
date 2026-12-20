@@ -151,6 +151,7 @@ export async function startServer({
   pairing = null,
   diagnostics = null,
   actions = null,
+  shell = null,
   config = {},
   others = () => ({}),
   wake = async () => {
@@ -279,6 +280,23 @@ export async function startServer({
       }
       if (pin?.isSet() && !unlocked(req.headers['x-unlock'], who.id)) return json(res, 401, { error: 'Enter your PIN.', code: 'pin' })
 
+      if (path.startsWith('/api/shell/')) {
+        // Command lines from a paired phone: OFF unless the PC owner switched it on in this PC's own Settings page (config.commands). The PIN
+        // check above already ran. The command is one string handed to the PC's shell as ONE argument; nothing here builds a command from other text.
+        if (!shell || config.commands !== true) return json(res, 404, { error: 'Commands are switched off on this PC. The PC owner can turn them on in Settings.' })
+        const op = path.slice('/api/shell/'.length)
+        if (op === 'start') {
+          const r = shell.start(body.command)
+          return json(res, r.error ? 400 : 200, r)
+        }
+        if (op === 'job') {
+          const j = shell.job(String(body.id ?? ''), Number(body.from) || 0)
+          return j ? json(res, 200, j) : json(res, 404, { error: 'Unknown command.' })
+        }
+        if (op === 'kill') return json(res, 200, { ok: shell.kill(String(body.id ?? '')) })
+        return json(res, 404, { error: 'Not found.' })
+      }
+
       if (path === '/api/windows') {
         // The windows open on this PC (titles can be private, so only a paired phone, and its PIN if one is set, may see them).
         if (!actions?.windows) return json(res, 404, { error: 'Windows are not available here.' })
@@ -324,7 +342,7 @@ export async function startServer({
           })),
         )
         return json(res, 200, {
-          pc: actions ? { ...info, name: config.name || info.name || 'This PC', accent: config.accent ?? '', theme: config.theme ?? '', order: config.order ?? 0, control: true } : { name: config.name || 'Helper', accent: config.accent ?? '', theme: config.theme ?? '', order: config.order ?? 0, control: false },
+          pc: actions ? { ...info, name: config.name || info.name || 'This PC', accent: config.accent ?? '', theme: config.theme ?? '', order: config.order ?? 0, control: true, commands: config.commands === true && !!shell } : { name: config.name || 'Helper', accent: config.accent ?? '', theme: config.theme ?? '', order: config.order ?? 0, control: false },
           others: pcs,
           phones: auth.list().map((p) => ({ id: p.id, label: p.label, current: p.id === who.id, lastSeen: p.lastSeen, connected: p.connected })),
           version,

@@ -21,7 +21,8 @@ import { runDoctor } from './doctor.mjs'
 import { installUpdate, latestVersionId, repoSlug } from './updater.mjs'
 import { qrToSvg } from './qr.mjs'
 import { newPairing } from './setup.mjs'
-import { networkInterfaces } from 'node:os'
+import { homedir, networkInterfaces } from 'node:os'
+import { createShell } from './shell.mjs'
 import { knownPcs, sendMagicPacket } from './wake.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -97,6 +98,9 @@ export async function startApp({
       : null
 
   const pin = createPin({ file: paths.pin })
+  // Command lines from paired phones exist only on a PC that can be controlled, and stay switched off (config.commands) until its owner turns them on.
+  const shell = actions ? createShell({ defaultDir: homedir() }) : null
+  process.once('exit', () => shell?.killAll())
   const server = await startServer({
     port: port ?? config.port,
     host,
@@ -163,6 +167,7 @@ export async function startApp({
     },
     settings: createSettings({ file: paths.config, appsFile: paths.apps, config, pin, run: runCommand, platform, version, appDir: join(here, '..') }),
     actions,
+    shell,
     config,
     others: () => knownPcs(paths.pcs),
     wake: (pc) => sendMagicPacket(pc.mac, { broadcast: pc.broadcast }),

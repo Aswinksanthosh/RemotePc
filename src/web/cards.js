@@ -382,6 +382,7 @@ function systemCard(pc, helper, run) {
     g.append(dt)
     sys.append(g)
     sys.append(clipboardBox())
+    if (pc.commands) sys.append(commandBox())
     sys.append(gameManager(pc))
     if (lastReport) {
       const box = el('div', 'sensor-out', lastReport)

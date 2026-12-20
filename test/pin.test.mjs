@@ -120,4 +120,8 @@ test('settings patches: only the allowed ones, each checked, restart flagged', (
   }
   assert.throws(() => applySettingsPatch(base, null), /Nothing to save/)
   assert.equal(DEFAULT_CONFIG.steamAtStart, false)
+  assert.equal(DEFAULT_CONFIG.commands, false)
+  assert.equal(normalizeConfig({ commands: 'yes' }).commands, false)
+  assert.equal(applySettingsPatch(base, { commands: true }).config.commands, true)
+  assert.throws(() => applySettingsPatch(base, { commands: 'yes' }), /on or off/)
 })

@@ -241,3 +241,27 @@ test('the state carries the feedback address only when the server was given one'
   const b = await lab(t)
   assert.equal((await (await b.post('/api/state')).json()).feedback, '')
 })
+
+test('commands from a phone are OFF by default, and the settings route (this PC only) is the only way to turn them on', async (t) => {
+  const calls = []
+  const shell = { start: (c) => (calls.push(c), { id: 'abc' }), job: () => ({ id: 'abc', status: 'done', code: 0, text: 'hi', next: 2, seconds: 0 }), kill: () => true }
+  const off = await lab(t, { shell, config: { accent: '', name: '' } })
+  for (const p of ['/api/shell/start', '/api/shell/job', '/api/shell/kill']) assert.equal((await off.post(p, { command: 'dir', id: 'abc' })).status, 404, p)
+  assert.deepEqual(calls, [])
+  assert.equal((await off.post('/api/shell/start', { command: 'dir' }, '')).status, 401, 'no key, no commands')
+  assert.equal((await (await off.post('/api/state')).json()).pc.commands, false)
+})
+
+test('with commands switched on, a paired phone can start, watch and stop a command; the page learns it from /api/state', async (t) => {
+  const calls = []
+  const shell = { start: (c) => (calls.push(c), { id: 'abc' }), job: (id, from) => ({ id, status: 'done', code: 0, text: 'hi', next: 2 + from, seconds: 0 }), kill: () => true }
+  const on = await lab(t, { shell, config: { accent: '', name: '', commands: true } })
+  assert.equal((await (await on.post('/api/state')).json()).pc.commands, true)
+  const r = await on.post('/api/shell/start', { command: 'echo hi' })
+  assert.equal(r.status, 200)
+  assert.deepEqual(calls, ['echo hi'])
+  const j = await (await on.post('/api/shell/job', { id: 'abc', from: 0 })).json()
+  assert.equal(j.text, 'hi')
+  assert.equal((await on.post('/api/shell/nothing', {})).status, 404)
+  assert.equal((await on.post('/api/shell/start', { command: 'x' }, '')).status, 401)
+})
