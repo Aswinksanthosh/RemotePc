@@ -62,6 +62,9 @@ Decisions (2026-11-18, owner answers): the long-term plan is **RemotePc only** o
 ## Added 2026-12-16
 - Now-playing bar: a song title or artist too long for the bar slides left (and back, with a pause at each end) instead of spilling out of the card. The text box no longer grows with the title, the slide keeps its place when the page redraws the bar, and reduced-motion keeps the cut-off text with an ellipsis. (Same change as in vibe-hub's PC controls.)
 
+## Added 2026-12-22
+- Tighter phone page (CSS only): smaller card padding and gaps, folded cards (Sound output, Bluetooth, Power mode, Windows, Apps) about 48 px instead of about 70 px, buttons 44 px tall, favourite chips share a row (two per row on a phone). The whole page is about 12% shorter. Tap targets stay at least 44 px.
+
 ## To do / ideas
 
 - Run through the checklist above on a real Windows PC and a clean user; fix what breaks. Put real findings in this file.
